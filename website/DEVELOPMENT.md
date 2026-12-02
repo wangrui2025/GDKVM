@@ -7,7 +7,7 @@ replace the paper, source data, or design specification.
 | --- | --- |
 | Agent reading | Source-derived localized guide, llms.txt, agent/site.json and agent/SKILL.md; `scripts/check-agent-reader.mjs` validates the built files. Follow the cited paper and project source before claiming scientific results. |
 | Design language | [DESIGN.md](DESIGN.md), `src/styles/tokens.css`, shared components and existing design guards; preserve the paper/poster/print roles. |
-| Responsive | Desktop and Chrome 440×956 CSS-pixel portrait, DPR3/touch when emulated; exercise navigation, theme, copy, overflow and relevant project-specific layouts. |
+| Responsive | MacBook Chrome at 1440×900, landscape tablet WebKit at 1376×1032 DPR 2, and portrait phone WebKit at 440×956 DPR 3. Tablet and phone use mobile and touch emulation. Report the engine and viewport used. Run extra profiles only for a specific regression or separate acceptance contract. Exercise navigation, theme, copy, overflow and relevant project-specific layouts. |
 | Human expression | Localized content and paper source are authoritative. Preserve evidence, dates, figures, reproducibility limitations and the scientific distinction between examples and results. |
 | Engineering | From the site root run `pnpm install --frozen-lockfile && pnpm build`. Reuse the current lockfile, framework and output checks. |
 | CI/release | Existing GitHub Actions and Pages workflow own validation and main publication; verify the exact candidate and actual served version before claiming release. No second provider. |
