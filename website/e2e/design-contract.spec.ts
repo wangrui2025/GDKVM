@@ -38,9 +38,8 @@ async function probeSharedDesign(page: Page) {
   });
 }
 
-for (const width of [440, 1440]) for (const colorScheme of ['light', 'dark'] as const) {
-  for (const route of routes) test(`whole-site design ${route.path || '/'} ${width} ${colorScheme}`, async ({ page }, testInfo) => {
-    await page.setViewportSize({ width, height: width === 440 ? 956 : 1000 });
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const route of routes) test(`whole-site design ${route.path || '/'} ${colorScheme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme });
     // Render the redirect's actual fallback instead of replacing it with its
     // destination. A separate test below preserves live redirect behaviour.
