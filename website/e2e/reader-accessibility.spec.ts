@@ -10,7 +10,7 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
   for (const dark of [false, true]) {
     await page.evaluate(d => document.documentElement.classList.toggle('dark', d), dark);
     await page.waitForTimeout(250);
-    const results = await page.locator('a.bg-gray-800, .copy-btn').evaluateAll(nodes => {
+    const results = await page.locator('[data-paper-action], .copy-btn').evaluateAll(nodes => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
       const ctx = canvas.getContext('2d')!;

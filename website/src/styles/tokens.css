@@ -13,7 +13,7 @@
   --size-subheading: 1.25rem;
   --size-section: 1.75rem;
   --size-page: 2.25rem;
-  --size-publication: clamp(1.75rem, 3.5vw, 2.5rem);
+  --size-publication: clamp(1.75rem, 3.5vw, 2.25rem);
   --size-error: 4rem;
   --size-code-inline: .9em;
   --leading-body: 1.65;
@@ -35,6 +35,7 @@
   --space-8: calc(var(--space-unit) * 8);
   --space-12: calc(var(--space-unit) * 12);
   --space-gutter: var(--space-4);
+  --width-page: 60rem;
   --width-content: 56rem;
   --width-reading: 48rem;
   --width-form: 28rem;

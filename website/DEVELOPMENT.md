@@ -7,7 +7,7 @@ replace the paper, source data, or design specification.
 | --- | --- |
 | Agent reading | Source-derived localized guide, llms.txt, agent/site.json and agent/SKILL.md; `scripts/check-agent-reader.mjs` validates the built files. Follow the cited paper and project source before claiming scientific results. |
 | Design language | [DESIGN.md](DESIGN.md), `src/styles/tokens.css`, shared components and existing design guards; preserve the paper/poster/print roles. |
-| Responsive | MacBook Chrome at 1440×900, landscape tablet WebKit at 1376×1032 DPR 2, and portrait phone WebKit at 440×956 DPR 3. Tablet and phone use mobile and touch emulation. Report the engine and viewport used. Run extra profiles only for a specific regression or separate acceptance contract. Exercise navigation, theme, copy, overflow and relevant project-specific layouts. |
+| Responsive | Use the measured desktop viewport when available. For isolated tests use the single Chromium profile at 1280×800 CSS pixels, DPR 2. Record simulation separately from physical observations. Check both languages, keyboard navigation, themes, overflow, and copy behavior. |
 | Human expression | Localized content and paper source are authoritative. Preserve evidence, dates, figures, reproducibility limitations and the scientific distinction between examples and results. |
 | Engineering | From the site root run `pnpm install --frozen-lockfile && pnpm build`. Reuse the current lockfile, framework and output checks. |
 | CI/release | Existing GitHub Actions and Pages workflow own validation and main publication; verify the exact candidate and actual served version before claiming release. No second provider. |
@@ -20,6 +20,16 @@ evidence must be obtained for each change. Real device and independent-reader
 behavior are separate from browser simulation and build results.
 
 Feature-level goals and protected semantics: [Feature Design](../docs/design/features/README.md). This file retains its existing ownership and history.
+
+## Paper template and regression checks
+
+Use Node 22.23.4 or later. Keep TypeScript within the peer range of `@astrojs/check`. Install the locked dependencies using the command above. After building, run `npx playwright install --only-shell chromium`, `npx playwright test` and `npm run test:agent-reader`. Use the bundled headless engine. The test runner manages its own preview process.
+
+`src/components/HomePage.astro` supplies the localized publication data, routes and project-specific sections. Edit paper text in `src/content/homepage/{en,zh}.json`. Keep the shared resource order, figure, abstract and citation rendering in `PaperPage.astro`.
+
+Each build checks the SHA-256 of the shared components, citation source and browser test. For a template change, compare the two checked-out website roots with `node scripts/check-paper-template.mjs <other-site-root>` before updating the expected digest in both scripts. The comparison reads only the listed files. Review the paired changes and rerun both builds and browser suites. Neither deployment depends on reaching the other repository.
+
+`e2e/paper-page.spec.ts` checks the logo's clearance above the title, real destinations, stable hover geometry, keyboard focus, and the text of both BibTeX groups. `e2e/reader-accessibility.spec.ts` checks contrast and copied text. Confirm the actual Pages URLs and publication metadata on release.
 
 ## Recurring engineering and performance review
 

@@ -3,23 +3,13 @@ import { Icon } from 'astro-icon/components';
 
 export interface Props {
   href: string;
-  /**
-   * Iconify icon name in `collection:name` format (e.g. `lucide:settings`,
-   * `simple-icons:github`, `academicons:arxiv`). The `icon` prop is passed
-   * verbatim to astro-icon — no legacy Font Awesome aliasing.
-   */
   icon?: string;
   target?: string;
-  /**
-   * Accessible name for icon-only ActionButton usages (e.g. share buttons).
-   * When provided, passed through to the `<a>` as `aria-label`. Existing
-   * text-bearing call sites continue to derive their accessible name from
-   * the visible slot content.
-   */
   ariaLabel?: string;
+  primary?: boolean;
 }
 
-const { href, icon, target, ariaLabel } = Astro.props;
+const { href, icon, target, ariaLabel, primary } = Astro.props;
 const isExternal = target === '_blank' || href.startsWith('http');
 ---
 
@@ -28,8 +18,15 @@ const isExternal = target === '_blank' || href.startsWith('http');
   target={target}
   rel={isExternal ? 'noopener noreferrer' : undefined}
   aria-label={ariaLabel}
-  class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 hover:-translate-y-0.5 hover:shadow-lg transition"
+  data-paper-action
+  class:list={[
+    'inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-lg border font-medium',
+    'motion-safe:transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300',
+    primary
+      ? 'bg-gray-800 border-gray-800 text-white dark:bg-gray-100 dark:border-gray-100 dark:text-gray-900 hover:bg-blue-800 dark:hover:bg-blue-200'
+      : 'bg-white border-gray-300 text-gray-800 dark:bg-gray-900 dark:border-gray-600 dark:text-gray-100 hover:border-blue-700 dark:hover:border-blue-300',
+  ]}
 >
-  {icon && <Icon name={icon} class="w-4 h-4" />}
+  {icon && <Icon name={icon} class="size-4" aria-hidden="true" />}
   <slot />
 </a>

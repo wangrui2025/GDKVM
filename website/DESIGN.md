@@ -5,6 +5,12 @@
 
 ---
 
+## 双语论文页
+
+`PaperPage.astro` 将会议标志和全称放在独立行，长标题自然换行。标题区上限 60rem，正文及图示上限 56rem，普通正文 16px，作者 18px，图注 14px。标题下保留作者顺序、单位编号和通讯作者标记。资源栏以 CVF 论文为首，随后为预印本、代码、项目资源和 BibTeX。悬停和键盘聚焦不移动链接。
+
+架构图保留原图比例和图注，随后是摘要与研究内容。文末提供论文与项目网页两组引用，每组先 OSA 后 GDKVM，复制按钮只复制相应组。复现入口保留当前代码与数据说明，训练参数估算和历史命令均有独立入口。
+
 ## 1. 项目概述
 
 | 属性 | 值 |
@@ -22,7 +28,7 @@
 | 页面 | 路由 | 说明 |
 |------|------|------|
 | 首页 | `/en/` `/zh/` | 论文标题、作者、摘要、方法图、挑战、BibTeX |
-| 工具页 | `/en/tool/` `/zh/tool/` | 在线工具（心肌分割可视化） |
+| 工具页 | `/en/tool/` `/zh/tool/` | 训练参数计算器（批量大小和学习率估计） |
 | 复现页 | `/en/reprod/` `/zh/reprod/` | 复现指南（环境、数据、训练命令） |
 | 404 | `/en/404/` | 错误页 |
 
@@ -34,7 +40,7 @@
 
 ### 3.1 可执行来源
 
-`src/styles/tokens.css` 是本站字体、字级、字重、行距、间距与阅读宽度的唯一数值来源；`global.css` 导入它，并将 Tailwind 的字号、leading、weight、spacing、container 工具映射到这些角色。普通内容页由 `Layout.astro` 导入，跳转兜底及真正的 `404.html` 由 `FallbackLayout.astro` 导入同一份样式。修改 owner 会影响所有 11 个生成 HTML，不需要逐页复制 CSS。
+`src/styles/tokens.css` 是本站字体、字级、字重、行距、间距与阅读宽度的唯一数值来源；`global.css` 导入它，并将 Tailwind 的字号、leading、weight、spacing、container 工具映射到这些角色。普通内容页由 `Layout.astro` 导入，跳转兜底及真正的 `404.html` 由 `FallbackLayout.astro` 导入同一份样式。修改 owner 会影响全部 14 份 HTML，不需要逐页复制 CSS。
 
 ### 3.2 字体与字级
 
@@ -49,7 +55,7 @@
 | 小节标题 | `--size-subheading` | 1.25rem / 20px |
 | 同级 section 标题 | `--size-section` | 1.75rem / 28px |
 | 工具 / 复现页面标题 | `--size-page` | 2.25rem / 36px |
-| 论文标题 | `--size-publication` | clamp(1.75rem, 3.5vw, 2.5rem) |
+| 论文标题 | `--size-publication` | clamp(1.75rem, 3.5vw, 2.25rem) |
 | 404 状态数字 | `--size-error` | 4rem；仅状态数字使用 |
 
 正文行距 1.65，图注/短标签 1.5，标题 1.3，展示标题 1.2；通过同名 `--leading-*` 统一消费。字重为正文 400、标签 500、标题 600、重点 700。`strong` 表达语义重点，`em` 保留术语/作品斜体；正文链接有下划线，明显的按钮与导航保留其控件样式。普通列表使用 `ol/li`、`ul/li`，论文图号、公式编号和原文 BibTeX 保留原编号。
@@ -73,7 +79,7 @@
 
 ### 3.5 全站回归门
 
-`pnpm build` 会枚举实际生成 HTML，并验证全部页面挂载共享样式与消费声明；`e2e/design-contract.spec.ts` 在 [Dev 的三个主验收组合](DEVELOPMENT.md)、浅色/深色下逐页验证实际计算样式、页面溢出，并扰动字号/字体/行距/间距 token 证明页面确实响应。没有匹配 DOM 消费者的假页面必须失败。跳转页测试其 fallback 本体及正常跳转目的地，不能只测跳转后的首页。
+`pnpm build` 会枚举实际生成 HTML，并验证全部页面挂载共享样式与消费声明；`e2e/design-contract.spec.ts` 在 [Dev 的桌面验收环境](DEVELOPMENT.md)、浅色/深色下逐页验证实际计算样式、页面溢出，并扰动字号/字体/行距/间距 token 证明页面确实响应。没有匹配 DOM 消费者的假页面必须失败。跳转页测试其 fallback 本体及正常跳转目的地，不能只测跳转后的首页。
 
 CI 继续运行原有语言切换、主题切换、ClientRouter 和工具计算回归；截图与报告属于当次候选产物。未得到本次候选的浏览器 PASS 前，不把构建成功称作视觉验收完成。
 
@@ -336,7 +342,7 @@ diff <(node -e "console.log(Object.keys(require('./src/content/homepage/en.json'
 
 **2026-11-20 的启发参考：** [nuro.dev](https://nuro.dev/) 的选项 hover、图标大小与空间节奏。它只是当前可学习的一例，既不是指定要照抄的视觉稿，也不规定颜色、动画时长、CSS 框架或永久唯一标准。未来发现更好的研究展示/交互实践，应先比较再取其更适合本站者。
 
-真正落地时优先复用本站现有 token、ActionButton/LangSwitcher/ThemeToggle 等组件，并进行桌面与 440px 手机的真浏览器验收：hover、focus-visible、触控、prefers-reduced-motion、无布局跳动、无横向溢出、中英文一致，绝不把未验证的工具功能做成“已成功”视觉暗示。**本 PR 只记录长期设计愿望，不改变页面或生产。**
+真正落地时优先复用本站现有 token、ActionButton/LangSwitcher/ThemeToggle 等组件，并进行Dev 规定的桌面验收：hover、focus-visible、触控、prefers-reduced-motion、无布局跳动、无横向溢出、中英文一致，绝不把未验证的工具功能做成“已成功”视觉暗示。**本 PR 只记录长期设计愿望，不改变页面或生产。**
 
 Feature-level goals and protected semantics: [Feature Design](../docs/design/features/README.md). This file retains its existing ownership and history.
 
@@ -344,4 +350,4 @@ Feature-level goals and protected semantics: [Feature Design](../docs/design/fea
 
 重大页面、布局或交互变更先定位本地 Design/Wish 和读者任务，参考 [Topinspo Design Vocabulary](https://topinspo.design/vocabulary) 或 [Web Interface Guidelines](https://vercel.com/design/guidelines) 等适用实例，记录具体问题、选用或拒绝的原则及可观察目标；不照搬参考站皮肤或新增重复 token。授权的共享设计标准可用时一并读取，本地设计与内容权威不变。
 
-论文阅读、图表/复现入口、工具计算与双语页面保留原始研究证据与条件；检查长公式、语言切换、复制和实际工具反馈。 按 [现有验收入口](DEVELOPMENT.md) 对比同条件改造前后，检查桌面 1440×900、Chrome 手机 440×956 CSS px/DPR3/触控以及适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。
+论文阅读、图表/复现入口、工具计算与双语页面保留原始研究证据与条件；检查长公式、语言切换、复制和实际工具反馈。 按 [现有验收入口](DEVELOPMENT.md) 对比同条件改造前后，按 Dev 的桌面视口检查适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。

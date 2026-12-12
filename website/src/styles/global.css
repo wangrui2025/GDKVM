@@ -8,6 +8,11 @@
   --font-display: var(--font-title);
   --font-mono: var(--font-code);
   --spacing: var(--space-unit);
+  --container-page: var(--width-page);
+  --text-caption: var(--size-caption);
+  --text-caption--line-height: var(--leading-caption);
+  --text-lead: var(--size-author);
+  --text-lead--line-height: var(--leading-caption);
   --container-content: var(--width-content);
   --container-reading: var(--width-reading);
   --container-form: var(--width-form);
@@ -80,27 +85,12 @@ body {
 }
 
 /* Animations ---------------------------------------------------------------- */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 /* Utilities ----------------------------------------------------------------- */
-.highlight-title {
-  background: linear-gradient(45deg, oklch(55% 0.25 25), oklch(55% 0.25 320), oklch(55% 0.2 265), oklch(55% 0.25 320), oklch(55% 0.25 25));
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 8s ease infinite;
-}
-
 .fade-in {
   animation: fadeIn 0.4s ease-in-out;
 }
@@ -316,6 +306,7 @@ pre {
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {
@@ -371,11 +362,6 @@ pre {
     page-break-after: avoid;
   }
 
-  .highlight-title {
-    background: none !important;
-    color: black !important;
-  }
-
   .abstract-box {
     box-shadow: none !important;
     border: 1px solid #ccc !important;
@@ -398,6 +384,7 @@ a { text-underline-offset: .16em; }
 :where(p, li, figcaption) a { text-decoration: underline; }
 :where(button, input, select, textarea) { font-family: inherit; }
 #main-content { padding-block: var(--space-4) var(--space-6); }
+#main-content:has(> [data-paper-header]) { padding-block-start: 0; }
 
 /* Redirect and actual host 404 surfaces use the same compiled sheet. */
 .fallback-page {

@@ -1,4 +1,5 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import ResourceRoutes from './ResourceRoutes.astro';
 // KaTeX styles live here rather than in Layout.astro: this is the only page
 // that renders math, so a Layout-level import also shipped ~30KB of KaTeX
@@ -6,9 +7,7 @@ import ResourceRoutes from './ResourceRoutes.astro';
 import 'katex/dist/katex.min.css';
 import Layout from '../layouts/Layout.astro';
 import Section from './Section.astro';
-import ActionButton from './ActionButton.astro';
-import { citations } from '../content/homepage/citations';
-import CopyButton from './CopyButton.astro';
+import PaperPage from './PaperPage.astro';
 import { Icon } from 'astro-icon/components';
 import { getScholarlyArticleSchema } from '../utils/structuredData';
 import { t } from '../i18n';
@@ -25,7 +24,7 @@ const { lang } = Astro.props;
 // Authors live in i18n content (not in the `t()` lookup because they're
 // structured objects, not plain strings). Both locales must have the
 // same array length and order to render the comma separators correctly.
-const homeContent = (lang === 'zh' ? zhHome : enHome) as { authors: { name: string; sup: string }[] };
+const homeContent = (lang === 'zh' ? zhHome : enHome);
 const authors = homeContent.authors;
 
 /**
@@ -86,167 +85,64 @@ const citationMeta = {
 ---
 
 <Layout title={t(lang, 'home.title')} description={t(lang, 'home.description')} structuredData={schema} citation={citationMeta}>
-  <!-- Hero -->
-  <section class="relative bg-gray-50 dark:bg-gray-800 pb-12 pt-8">
-    <div class="max-w-content mx-auto px-4">
-      <div class="text-center">
-        <!-- ICCV Logo -->
-        <div class="mb-6">
-          <img
-            src={`${CDN_BASE}/images/logos/iccv.png`}
-            alt="ICCV Logo"
-            class="h-14 w-auto mx-auto lg:absolute lg:top-8 lg:left-8 lg:mx-0"
-            loading="eager"
-          />
-        </div>
+  <PaperPage
+    lang={lang}
+    paper={homeContent}
+    logo={{ src: CDN_BASE + '/images/logos/iccv.png', alt: 'ICCV 2025', width: 1360, height: 375 }}
+    overview={{
+      src: CDN_BASE + '/images/publications/iccv2025-gdkvm/gdkvm.png',
+      alt: lang === 'zh' ? 'GDKVM 架构' : 'GDKVM Architecture',
+      width: 1061, height: 366,
+    }}
+    resources={[
+      { label: homeContent.cvfPaper, icon: 'lucide:file-text', href: SITE_CONFIG.cvfPaperUrl },
+      { label: homeContent.arxiv, icon: 'lucide:book-open', href: SITE_CONFIG.arxivUrl },
+      { label: homeContent.code, icon: 'lucide:github', href: SITE_CONFIG.codeUrl },
+      { label: homeContent.reproduction, icon: 'lucide:settings', href: getRelativeLocaleUrl(lang, 'reprod') },
+      { label: homeContent.poster, icon: 'lucide:presentation', href: SITE_CONFIG.posterUrl },
+    ]}
+    citationId="BibTeX"
+    copy={homeContent.copy}
+    copied={homeContent.copied}
+  >
+    <div slot="contact" class="mt-1 flex flex-wrap justify-center gap-x-5">
+      <span>{homeContent.email}</span>
+      <span>{homeContent.correspondingAuthor}</span>
+    </div>
+    <ResourceRoutes slot="protocol" lang={lang} />
 
-        <h1 class="publication-title mt-4">
-          <span class="highlight-title">{t(lang, 'home.publicationTitle')}</span>
-        </h1>
+    <!-- Challenges -->
+    <Section>
+      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.challengesTitle')}</h2>
+      <div class="text-center mb-6">
+        <p>{t(lang, 'home.challengesDesc')}</p>
+      </div>
 
-        <p class="text-lg mt-4 text-gray-500 dark:text-gray-400">
-          {t(lang, 'home.venueFull')}
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 max-w-content mx-auto">
+        {
+          [
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_1.jpg`, alt: 'Noise', cap: '(a)' },
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_2.jpg`, alt: 'Blur', cap: '(b)' },
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_3.jpg`, alt: 'Shape', cap: '(c)' },
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_4.jpg`, alt: 'Scale', cap: '(d)' },
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_5.jpg`, alt: 'Cycle', cap: '(e)' },
+            { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_6.jpg`, alt: 'Dropout', cap: '(f)' },
+          ].map(({ src, alt, cap }) => (
+            <figure class="rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800 hover:shadow-md transition-shadow">
+              <img src={src} alt={alt} loading="lazy" class="w-full h-28 object-cover" />
+              <figcaption class="text-center text-xs font-medium py-1.5 text-text-secondary dark:text-text-secondary-dark">{cap} {alt}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <div class="mt-6">
+        <p class="text-sm text-gray-600 dark:text-gray-400 text-justify">
+          <strong>Figure 2.</strong> {t(lang, 'home.fig2Caption')}
         </p>
-
-        <div class="text-lg mt-6 font-medium">
-          {
-            authors.map((a, i, arr) => (
-              <span class="mx-1">{a.name}<sup>{a.sup}</sup>{i < arr.length - 1 ? ',' : ''}</span>
-            ))
-          }
-        </div>
-
-        <div class="text-sm mt-3 text-gray-500 dark:text-gray-400">
-          <div><sup>1</sup>{t(lang, 'home.affiliation1')}</div>
-          <div><sup>2</sup>{t(lang, 'home.affiliation2')}</div>
-          <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            <div>{t(lang, 'home.email')}</div>
-            <div>{t(lang, 'home.correspondingAuthor')}</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3 mt-8">
-          <ActionButton href={SITE_CONFIG.arxivUrl} icon="academicons:arxiv" target="_blank">
-            {t(lang, 'home.arxiv')}
-          </ActionButton>
-          <ActionButton href={SITE_CONFIG.codeUrl} icon="simple-icons:github" target="_blank">
-            {t(lang, 'home.code')}
-          </ActionButton>
-          <ActionButton href={`${import.meta.env.BASE_URL}/${lang}/reprod/`} icon="lucide:settings">
-            {t(lang, 'home.reproduction')}
-          </ActionButton>
-        </div>
       </div>
-    </div>
-  </section>
-
-  <ResourceRoutes lang={lang} />
-
-  <!-- Architecture Figure -->
-  <Section>
-    <div class="p-2">
-      <img
-        src={`${CDN_BASE}/images/publications/iccv2025-gdkvm/gdkvm.png`}
-        alt="GDKVM Architecture"
-        class="w-full rounded"
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-      />
-    </div>
-    <figcaption class="text-sm text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-      <strong>Figure 1.</strong> {t(lang, 'home.fig1Caption')}
-    </figcaption>
-  </Section>
-
-  <!-- Abstract -->
-  <Section>
-    <div class="abstract-box">
-      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.abstractTitle')}</h2>
-      <div class="text-justify fade-in space-y-4">
-        <p>{t(lang, 'home.abstractP1')}</p>
-        <p>{t(lang, 'home.abstractP2')}</p>
-        <p>{t(lang, 'home.abstractP3')}</p>
-        <p>{t(lang, 'home.abstractP4')}</p>
-      </div>
-    </div>
-  </Section>
-
-  <!-- Challenges -->
-  <Section>
-    <h3 class="text-subheading font-semibold text-center mb-6 font-display">{t(lang, 'home.challengesTitle')}</h3>
-    <div class="text-center mb-6">
-      <p>{t(lang, 'home.challengesDesc')}</p>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 max-w-content mx-auto">
-      {
-        [
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_1.jpg`, alt: 'Noise', cap: '(a)' },
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_2.jpg`, alt: 'Blur', cap: '(b)' },
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_3.jpg`, alt: 'Shape', cap: '(c)' },
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_4.jpg`, alt: 'Scale', cap: '(d)' },
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_5.jpg`, alt: 'Cycle', cap: '(e)' },
-          { src: `${CDN_BASE}/images/publications/iccv2025-gdkvm/arXiv-2512.10252v1/fig/challenge/cha_6.jpg`, alt: 'Dropout', cap: '(f)' },
-        ].map(({ src, alt, cap }) => (
-          <figure class="rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800 hover:shadow-md transition-shadow">
-            <img src={src} alt={alt} loading="lazy" class="w-full h-28 object-cover" />
-            <figcaption class="text-center text-xs font-medium py-1.5 text-text-secondary dark:text-text-secondary-dark">{cap} {alt}</figcaption>
-          </figure>
-        ))
-      }
-    </div>
-
-    <div class="mt-6">
-      <p class="text-sm text-gray-600 dark:text-gray-400 text-justify">
-        <strong>Figure 2.</strong> {t(lang, 'home.fig2Caption')}
-      </p>
-    </div>
-  </Section>
-
-  <!-- BibTeX -->
-  <Section id="BibTeX">
-    <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.bibtexTitle')}</h2>
-    <div class="space-y-6">
-      {citations(lang).map(({ id, title, bibtex }) => (
-        <article>
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <h3 class="font-semibold">{title}</h3>
-            <CopyButton
-              targetId={id}
-              subject={title}
-              label={t(lang, 'home.copy')}
-              successLabel={t(lang, 'home.copied')}
-            />
-          </div>
-          <pre tabindex="0" aria-label={`${title} BibTeX`} class="whitespace-pre-wrap wrap-anywhere text-sm"><code id={id}>{bibtex}</code></pre>
-        </article>
-      ))}
-    </div>
-  </Section>
-
-  <!-- Additional Resources -->
-  <Section class="pb-8">
-    <div class="text-center">
-      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.resourcesTitle')}</h2>
-      <div class="flex flex-wrap justify-center gap-3">
-        <ActionButton
-          href={SITE_CONFIG.cvfPaperUrl}
-          icon="lucide:file-text"
-          target="_blank"
-        >
-          {t(lang, 'home.cvfPaper')}
-        </ActionButton>
-        <ActionButton
-          href={SITE_CONFIG.posterUrl}
-          icon="lucide:image"
-          target="_blank"
-        >
-          {t(lang, 'home.poster')}
-        </ActionButton>
-      </div>
-    </div>
-  </Section>
+    </Section>
+  </PaperPage>
 
   <!-- To-Do List -->
   <Section compact>
@@ -260,8 +156,7 @@ const citationMeta = {
   </Section>
 
   <script>
-    // KaTeX auto-render is bundled via Astro's module graph (katex ^0.17.0 is
-    // already a project dependency), eliminating the 39KB CDN script. The
+    // KaTeX auto-render is bundled with the site. The
     // side-effect import registers `renderMathInElement` on globalThis,
     // which the katex.ts init helper then calls.
     import 'katex/dist/contrib/auto-render.min.js';
