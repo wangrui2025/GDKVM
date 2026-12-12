@@ -7,6 +7,7 @@ import 'katex/dist/katex.min.css';
 import Layout from '../layouts/Layout.astro';
 import Section from './Section.astro';
 import ActionButton from './ActionButton.astro';
+import { citations } from '../content/homepage/citations';
 import CopyButton from './CopyButton.astro';
 import { Icon } from 'astro-icon/components';
 import { getScholarlyArticleSchema } from '../utils/structuredData';
@@ -206,21 +207,21 @@ const citationMeta = {
   <!-- BibTeX -->
   <Section id="BibTeX">
     <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.bibtexTitle')}</h2>
-    <div class="relative">
-      <CopyButton targetId="bibtex-content" label={t(lang, 'home.copy')} successLabel={t(lang, 'home.copied')} />
-      <pre
-        tabindex="0"
-        aria-label={t(lang, 'home.bibtexTitle')}
-        class="bg-gray-100 dark:bg-gray-800 rounded-lg p-6 text-sm overflow-x-auto"
-        is:raw
-      ><code id="bibtex-content">@InProceedings&#123;Wang_ICCV25_GDKVM,
-    author    = &#123;Wang, Rui and Sun, Yimu and Guo, Jingxing and Wu, Huisi and Qin, Jing&#125;,
-    title     = &#123;&#123;GDKVM&#125;: Echocardiography Video Segmentation via Spatiotemporal Key-Value Memory with Gated Delta Rule&#125;,
-    booktitle = &#123;Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)&#125;,
-    month     = &#123;October&#125;,
-    year      = &#123;2025&#125;,
-    pages     = &#123;12191-12200&#125;
-&#125;</code></pre>
+    <div class="space-y-6">
+      {citations(lang).map(({ id, title, bibtex }) => (
+        <article>
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <h3 class="font-semibold">{title}</h3>
+            <CopyButton
+              targetId={id}
+              subject={title}
+              label={t(lang, 'home.copy')}
+              successLabel={t(lang, 'home.copied')}
+            />
+          </div>
+          <pre tabindex="0" aria-label={`${title} BibTeX`} class="whitespace-pre-wrap wrap-anywhere text-sm"><code id={id}>{bibtex}</code></pre>
+        </article>
+      ))}
     </div>
   </Section>
 

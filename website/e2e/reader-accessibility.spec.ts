@@ -37,3 +37,27 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true);
   }
 });
+
+test('each citation copies only its own BibTeX, with the OSA paper first', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => { document.body.dataset.copiedText = value; } },
+    });
+  });
+  const keys = ['Wang_2026_CVPR', 'Wang_ICCV25_GDKVM', 'OSA_website', 'GDKVM_website'];
+  for (const lang of ['en', 'zh']) {
+    await page.goto(`${lang}/`);
+    const entries = page.locator('article:has(button[data-copy-target])');
+    await expect(entries).toHaveCount(keys.length);
+    for (const [i, key] of keys.entries()) {
+      const entry = entries.nth(i);
+      const code = entry.locator('pre code');
+      const value = await code.innerText();
+      expect(value.split('\n')[0]).toBe(`@${i < 2 ? 'InProceedings' : 'misc'}{${key},`);
+      const button = entry.getByRole('button');
+      await button.press('Enter');
+      await expect(page.locator('body')).toHaveAttribute('data-copied-text', value);
+      await expect(button).toHaveAttribute('data-copied', '');
+    }
+  }
+});

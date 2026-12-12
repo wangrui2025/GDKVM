@@ -4,11 +4,12 @@ import { t } from '../i18n';
 
 export interface Props {
   targetId: string;
+  subject?: string;
   label?: string;
   successLabel?: string;
 }
 
-const { targetId, label = 'Copy', successLabel = 'Copied!' } = Astro.props;
+const { targetId, subject, label = 'Copy', successLabel = 'Copied!' } = Astro.props;
 const lang = Astro.currentLocale ?? 'en';
 ---
 
@@ -17,9 +18,13 @@ const lang = Astro.currentLocale ?? 'en';
   data-copy-target={targetId}
   data-copy-label={label}
   data-copy-success={successLabel}
-  aria-label={t(lang, 'tool.copyCode')}
-  class="copy-btn absolute top-2 right-2 z-10 min-h-[24px] bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 rounded px-2 py-1 text-xs flex items-center gap-1"
+  aria-label={subject ? `${label} ${subject} BibTeX` : t(lang, 'tool.copyCode')}
+  class:list={[
+    "copy-btn group min-h-[24px] bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 rounded px-2 py-1 text-xs flex items-center gap-1",
+    subject ? "w-28 justify-center shrink-0" : "absolute top-2 right-2 z-10",
+  ]}
 >
-  <Icon name="lucide:copy" class="w-3 h-3 copy-icon" />
-  <span>{label}</span>
+  <Icon name="lucide:copy" class="w-3 h-3 group-data-copied:hidden" />
+  <Icon name="lucide:check" class="w-3 h-3 hidden group-data-copied:block" />
+  <span role="status">{label}</span>
 </button>
