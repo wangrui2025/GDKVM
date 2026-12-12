@@ -9,6 +9,7 @@
  */
 
 export function initDelegatedClickHandlers() {
+  const resetTimers = new WeakMap<Element, number>();
   document.addEventListener('click', (e: Event) => {
     const target = e.target as HTMLElement;
 
@@ -36,19 +37,24 @@ export function initDelegatedClickHandlers() {
       if (!el) return;
       const text = el.innerText;
 
-      const showSuccess = () => {
-        const icon = copyBtn.querySelector('.copy-icon');
-        const textSpan = copyBtn.querySelector('span');
-        if (icon) icon.setAttribute('name', 'lucide:check');
-        if (textSpan) textSpan.textContent = successLabel;
-        setTimeout(() => {
-          if (icon) icon.setAttribute('name', 'lucide:copy');
-          if (textSpan) textSpan.textContent = label;
-        }, 2000);
+      const flashLabel = (success: boolean) => {
+        const span = copyBtn.querySelector('span');
+        if (!span) return;
+        window.clearTimeout(resetTimers.get(copyBtn));
+        copyBtn.toggleAttribute('data-copied', success);
+        span.textContent = success ? successLabel
+          : document.documentElement.lang === 'zh' ? '复制失败' : 'Copy failed';
+        resetTimers.set(copyBtn, window.setTimeout(() => {
+          copyBtn.removeAttribute('data-copied');
+          span.textContent = label;
+        }, 2000));
       };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showSuccess).catch(() => {});
+      const showSuccess = () => flashLabel(true);
+      const showError = () => flashLabel(false);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(showSuccess).catch(showError);
+      } else {
+        showError();
       }
     }
   });
