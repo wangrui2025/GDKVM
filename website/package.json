@@ -2,7 +2,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/check-paper-template.mjs && astro check && astro build && node scripts/strip-woff-fallback.mjs && npm run test:design && npm run audit:design && node scripts/check-agent-reader.mjs",
+    "build": "node scripts/check-paper-template.mjs && astro check && astro build && node scripts/strip-woff-fallback.mjs && npm run test:design && npm run audit:design && node scripts/check-agent-reader.mjs && node scripts/check-built-site.mjs",
     "preview": "astro preview",
     "test:agent-reader": "node scripts/test-agent-reader-browser.mjs",
     "astro": "astro",
@@ -23,6 +23,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "parse5": "8.1.1",
     "@astrojs/check": "^0.9.12",
     "@astrojs/language-server": "^2.17.4",
     "@astrojs/sitemap": "^3.7.8",
