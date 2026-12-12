@@ -1,0 +1,108 @@
+---
+import ActionButton from './ActionButton.astro';
+import CopyButton from './CopyButton.astro';
+import Section from './Section.astro';
+import { citations } from '../content/homepage/citations';
+
+interface ImageSource {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  lang: 'en' | 'zh';
+  paper: {
+    publicationTitle: string;
+    venueFull: string;
+    authors: { name: string; sup: string }[];
+    affiliation1: string;
+    affiliation2: string;
+    fig1Caption: string;
+    abstractTitle: string;
+    abstractP1: string;
+    abstractP2: string;
+    abstractP3: string;
+    abstractP4: string;
+    resourcesTitle: string;
+    bibtexTitle: string;
+  };
+  logo: ImageSource;
+  overview: ImageSource;
+  resources: { label: string; icon: string; href: string }[];
+  citationId: string;
+  copy: string;
+  copied: string;
+}
+
+const { lang, paper, logo, overview, resources, citationId, copy, copied } = Astro.props;
+const paragraphs = [paper.abstractP1, paper.abstractP2, paper.abstractP3, paper.abstractP4];
+---
+
+<header data-paper-header class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pt-6 pb-7 text-center">
+  <div class="max-w-page mx-auto px-4">
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+      <img {...logo} class="h-10 w-auto dark:bg-white dark:rounded" loading="eager" />
+      <p class="text-gray-600 dark:text-gray-300">{paper.venueFull}</p>
+    </div>
+    <h1 class="publication-title text-balance text-slate-900 dark:text-white mt-5">{paper.publicationTitle}</h1>
+    <p class="text-lead mt-4 font-medium">
+      {paper.authors.map(({ name, sup }, i) => (
+        <span class="mx-1 whitespace-nowrap">{name}<sup>{sup}</sup>{i < paper.authors.length - 1 ? ',' : ''}</span>
+      ))}
+    </p>
+    <div class="text-caption mt-1 text-gray-600 dark:text-gray-300">
+      <div class="flex flex-wrap justify-center gap-x-5">
+        <span><sup>1</sup>{paper.affiliation1}</span>
+        <span><sup>2</sup>{paper.affiliation2}</span>
+      </div>
+      <slot name="contact" />
+    </div>
+    <nav data-paper-resources aria-label={paper.resourcesTitle} class="flex flex-wrap justify-center gap-2 mt-5">
+      {resources.map(({ label, icon, href }, i) => (
+        <ActionButton href={href} icon={icon} primary={i === 0} target={href.startsWith('https://') ? '_blank' : undefined}>
+          {label}
+        </ActionButton>
+      ))}
+      <ActionButton href={'#' + citationId} icon="lucide:quote">{paper.bibtexTitle}</ActionButton>
+    </nav>
+  </div>
+</header>
+
+<Section compact>
+  <figure>
+    <img {...overview} class="w-full h-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white" loading="eager" fetchpriority="high" />
+    <figcaption class="text-caption text-gray-600 dark:text-gray-300 mt-4 leading-relaxed">
+      <strong>{lang === 'zh' ? '图 1。' : 'Figure 1.'}</strong> {paper.fig1Caption}
+    </figcaption>
+  </figure>
+</Section>
+
+<slot name="protocol" />
+
+<Section compact>
+  <div class="abstract-box">
+    <h2 class="text-section font-semibold text-center mb-6 font-display">{paper.abstractTitle}</h2>
+    <div class="space-y-4 leading-relaxed">
+      {paragraphs.filter(Boolean).map(text => <p>{text}</p>)}
+    </div>
+  </div>
+</Section>
+
+<slot />
+
+<Section id={citationId}>
+  <h2 class="text-section font-semibold text-center mb-6 font-display">{paper.bibtexTitle}</h2>
+  <div class="space-y-6">
+    {citations(lang).map(({ id, title, bibtex }) => (
+      <article>
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <h3 class="font-semibold">{title}</h3>
+          <CopyButton targetId={id} subject={title} label={copy} successLabel={copied} />
+        </div>
+        <pre tabindex="0" aria-label={title + ' BibTeX'} class="whitespace-pre-wrap wrap-anywhere text-caption"><code id={id}>{bibtex}</code></pre>
+      </article>
+    ))}
+  </div>
+</Section>

@@ -35,6 +35,7 @@
   "todoTitle": "To-Do List",
   "todo1": "Problem Formulation Flowchart",
   "todo2": "Model Processing Flowchart",
+  "scaleCalculator": "Training scale calculator",
   "routesTitle": "Current code and data",
   "routesBody": "This site presents the ICCV 2025 paper. For current training and evaluation, use the modern re-release repository; its new results are separate from the original paper numbers.",
   "routesCode": "Current public code",

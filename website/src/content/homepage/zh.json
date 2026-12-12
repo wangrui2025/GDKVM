@@ -35,6 +35,7 @@
   "todoTitle": "待办清单",
   "todo1": "问题设置流程图",
   "todo2": "模型处理流程图",
+  "scaleCalculator": "训练参数计算器",
   "routesTitle": "当前代码与数据入口",
   "routesBody": "本站展示 ICCV 2025 论文。训练与评估请使用现代化重发布代码；新协议结果与原论文数字分开记录。",
   "routesCode": "当前公开代码",
