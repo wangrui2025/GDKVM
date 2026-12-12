@@ -64,3 +64,21 @@ test('papers and project websites each copy both BibTeX entries, OSA first', asy
     }
   }
 });
+
+for (const lang of ['en', 'zh']) {
+  test(`Tab and Enter reach the visible paper title in ${lang}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(lang + '/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('a[href="#main-content"]').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main-content')).toBeFocused();
+    const heading = page.locator('main h1').first();
+    await expect(heading).toBeInViewport();
+    await expect.poll(() => heading.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= 0 && el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    })).toBe(true);
+  });
+}
