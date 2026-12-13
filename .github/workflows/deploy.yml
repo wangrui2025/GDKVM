@@ -60,14 +60,17 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('website/pnpm-lock.yaml') }}
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps --only-shell chromium
+      - name: Build the site and install Playwright Chromium in parallel
         working-directory: website
-
-
-      - name: Build
-        run: npm run build
-        working-directory: website
+        shell: bash
+        run: |
+          npx playwright install --with-deps --only-shell chromium &
+          browser_pid=$!
+          # Wait for both tasks and propagate either failure before testing.
+          build_status=0
+          npm run build || build_status=$?
+          wait "$browser_pid"
+          exit "$build_status"
 
       - name: Verify hreflang base dedupe (§2.7)
         run: |
@@ -101,7 +104,7 @@ jobs:
           "
 
       - name: Run E2E tests
-        run: npx playwright test --workers=2
+        run: npx playwright test
         working-directory: website
 
       - name: Upload Playwright report
