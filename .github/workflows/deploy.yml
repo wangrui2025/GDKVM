@@ -101,7 +101,7 @@ jobs:
           "
 
       - name: Run E2E tests
-        run: npx playwright test
+        run: npx playwright test --workers=2
         working-directory: website
 
       - name: Upload Playwright report
