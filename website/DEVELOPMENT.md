@@ -31,6 +31,10 @@ Each build checks the SHA-256 of the shared components, citation source and brow
 
 `e2e/paper-page.spec.ts` checks the logo's clearance above the title, real destinations, stable hover geometry, keyboard focus, and the text of the paper BibTeX group. `e2e/reader-accessibility.spec.ts` checks contrast and copied text. Confirm the actual Pages URLs and publication metadata on release.
 
+### Small citation and copy edits
+
+For small localized content or citation edits, keep local verification proportional: run `npm run build` and the affected Playwright specs (for example `npx playwright test e2e/paper-page.spec.ts e2e/reader-accessibility.spec.ts`), then rely on automatic PR checks and the post-merge main deployment's full browser suite as the final hosted evidence. Do not add a manual branch validation dispatch for low-risk copy edits. When the change touches a shared paper-template file, still apply the matching change in the peer repository and update the expected digest as described above.
+
 ## Recurring engineering and performance review
 
 Every **30 calendar days**, review current reliability, duplicated work, loading and interaction performance, media transfer, and build/maintenance costs; every **90 days**, deepen the review with representative user journeys and comparable measurements. Investigate confirmed regressions promptly. Implement only evidence-backed improvements; preserve content accuracy, accessibility, privacy, existing tests and release gates. Record measured results (or a justified no-change outcome) and next review date separately from delivered changes. Do not force code changes, new dependencies, hosted builds or deployments merely to satisfy the cadence.
