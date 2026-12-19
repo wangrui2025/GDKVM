@@ -45,7 +45,7 @@ test('the paper BibTeX block copies both entries, OSA first', async ({ page }) =
     });
   });
   const groups = [
-    ['@InProceedings{Wang_2026_CVPR,', '@InProceedings{Wang_ICCV25_GDKVM,'],
+    ['@InProceedings{Wang_CVPR26_OSA,', '@InProceedings{Wang_ICCV25_GDKVM,'],
   ];
   for (const lang of ['en', 'zh']) {
     await page.goto(`${lang}/`);
