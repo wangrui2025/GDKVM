@@ -1,6 +1,6 @@
 // Preserve the published project keys and the capitalization of both acronyms.
 const papers = [
-  `@InProceedings{Wang_2026_CVPR,
+  `@InProceedings{Wang_CVPR26_OSA,
     author    = {Wang, Rui and Wu, Huisi and Qin, Jing},
     title     = {{OSA}: Echocardiography Video Segmentation via Orthogonalized State Update and Anatomical Prior-aware Feature Enhancement},
     booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},

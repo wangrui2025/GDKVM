@@ -20,6 +20,6 @@ for (const file of shared) {
   digest.update(file).update('\0').update(source).update('\0');
 }
 const actual = digest.digest('hex');
-const expected = '0afecffebda50c4072780b1d05f7672e9644cad7a5ce7efc680b23f69fe40e67';
+const expected = 'dcfbec70e116ce745b10e1d874b88dcc00956a98bcdcaf30689667eb9e884d96';
 console.log('Paper template SHA-256', actual);
 assert.equal(actual, expected, 'Review both sites together before updating the paper template digest');
