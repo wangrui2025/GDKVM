@@ -18,26 +18,12 @@ const papers = [
 }`,
 ];
 
-const websites = [
-  { project: 'OSA', url: 'https://wangrui2025.github.io/osa/' },
-  { project: 'GDKVM', url: 'https://wangrui2025.github.io/GDKVM/' },
-].map(({ project, url }) => String.raw`@misc{${project}_website,
-    key          = {${project}},
-    title        = {{${project}} Project Website},
-    howpublished = {\url{${url}}}
-}`);
-
 export function citations(lang: 'en' | 'zh') {
   return [
     {
       id: 'bibtex-content',
       title: lang === 'zh' ? '论文 · OSA 与 GDKVM' : 'Papers · OSA & GDKVM',
       bibtex: papers.join('\n\n'),
-    },
-    {
-      id: 'bibtex-websites',
-      title: lang === 'zh' ? '项目网页 · OSA 与 GDKVM' : 'Project websites · OSA & GDKVM',
-      bibtex: websites.join('\n\n'),
     },
   ];
 }

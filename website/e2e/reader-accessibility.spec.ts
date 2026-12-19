@@ -38,7 +38,7 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
   }
 });
 
-test('papers and project websites each copy both BibTeX entries, OSA first', async ({ page }) => {
+test('the paper BibTeX block copies both entries, OSA first', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (value: string) => { document.body.dataset.copiedText = value; } },
@@ -46,13 +46,14 @@ test('papers and project websites each copy both BibTeX entries, OSA first', asy
   });
   const groups = [
     ['@InProceedings{Wang_2026_CVPR,', '@InProceedings{Wang_ICCV25_GDKVM,'],
-    ['@misc{OSA_website,', '@misc{GDKVM_website,'],
   ];
   for (const lang of ['en', 'zh']) {
     await page.goto(`${lang}/`);
     const entries = page.locator('article:has(button[data-copy-target])');
     await expect(entries).toHaveCount(groups.length);
     await expect(entries.locator('pre')).toHaveCount(groups.length);
+    await expect(page.locator('#bibtex-websites')).toHaveCount(0);
+    await expect(page.locator('article:has(button[data-copy-target])')).not.toContainText('@misc');
     for (const [i, headers] of groups.entries()) {
       const entry = entries.nth(i);
       const value = await entry.locator('pre code').innerText();

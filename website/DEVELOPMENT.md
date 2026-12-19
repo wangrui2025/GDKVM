@@ -29,7 +29,7 @@ Use Node 22.23.4 or later. Keep TypeScript within the peer range of `@astrojs/ch
 
 Each build checks the SHA-256 of the shared components, citation source and browser test. For a template change, compare the two checked-out website roots with `node scripts/check-paper-template.mjs <other-site-root>` before updating the expected digest in both scripts. The comparison reads only the listed files. Review the paired changes and rerun both builds and browser suites. Neither deployment depends on reaching the other repository.
 
-`e2e/paper-page.spec.ts` checks the logo's clearance above the title, real destinations, stable hover geometry, keyboard focus, and the text of both BibTeX groups. `e2e/reader-accessibility.spec.ts` checks contrast and copied text. Confirm the actual Pages URLs and publication metadata on release.
+`e2e/paper-page.spec.ts` checks the logo's clearance above the title, real destinations, stable hover geometry, keyboard focus, and the text of the paper BibTeX group. `e2e/reader-accessibility.spec.ts` checks contrast and copied text. Confirm the actual Pages URLs and publication metadata on release.
 
 ## Recurring engineering and performance review
 
