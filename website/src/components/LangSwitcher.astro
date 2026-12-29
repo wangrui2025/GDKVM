@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, stripLocaleFromPath } from '../i18n';
+import { Icon } from 'astro-icon/components';
+import { stripLocaleFromPath } from '../i18n';
 
 const currentLocale = Astro.currentLocale ?? 'en';
 const targetLocale = currentLocale === 'en' ? 'zh' : 'en';
@@ -14,9 +15,10 @@ const targetUrl = getRelativeLocaleUrl(targetLocale, currentPath);
 
 <a
   href={targetUrl}
-  class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-white rounded-full px-4 py-2 text-sm font-bold transition-colors shadow-md"
-  title="Switch Language"
-  aria-label={currentLocale === 'zh' ? '切换语言' : 'Switch language'}
+  hreflang={targetLocale}
+  class="site-control language-control"
 >
-  <img src={`${import.meta.env.BASE_URL}/assets/images/translate.svg`} alt={t(currentLocale, 'tool.langIconAlt')} width="16" height="16" class="h-4 w-auto" loading="lazy" decoding="async" />
+  <span class="control-icon" aria-hidden="true"><Icon name="lucide:languages" /></span>
+  <span class="sr-only">{currentLocale === 'zh' ? '切换语言：' : 'Switch language: '}</span>
+  <span lang={targetLocale}>{targetLocale === 'zh' ? '中文' : 'English'}</span>
 </a>

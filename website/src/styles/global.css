@@ -59,20 +59,20 @@ body {
   line-height: var(--leading-body);
 }
 
-a {
+a:where(:not(.site-control)) {
   color: var(--color-primary);
   transition: color 0.2s;
 }
 
-a:hover {
+a:where(:not(.site-control)):hover {
   color: var(--color-primary-dark);
 }
 
-.dark a {
+.dark a:where(:not(.site-control)) {
   color: oklch(70% 0.17 250);
 }
 
-.dark a:hover {
+.dark a:where(:not(.site-control)):hover {
   color: oklch(75% 0.17 250);
 }
 
@@ -193,16 +193,167 @@ pre {
   border-color: oklch(27% 0.02 260);
 }
 
-/* Copy button --------------------------------------------------------------- */
-.copy-btn {
-  opacity: 0.7;
-  transition: opacity 0.2s;
-  border: 1px solid oklch(85% 0 0);
-  cursor: pointer;
+/* Paper actions, page settings and inline code controls ---------------------- */
+@media screen {
+  :root {
+    --control-surface: var(--color-white);
+    --control-ink: var(--color-gray-800);
+    --control-edge: var(--color-gray-500);
+    --control-hover: var(--color-blue-50);
+    --control-press: var(--color-blue-100);
+    --control-accent: var(--color-blue-800);
+    --control-focus: var(--color-primary);
+    --action-surface: var(--color-gray-800);
+    --action-ink: var(--color-white);
+    --action-hover: var(--color-gray-700);
+    --action-press: var(--color-blue-900);
+    --copy-success: var(--color-green-800);
+    --copy-error: var(--color-red-800);
+  }
+
+  .dark {
+    --control-surface: var(--color-gray-900);
+    --control-ink: var(--color-gray-100);
+    --control-edge: var(--color-gray-400);
+    --control-hover: var(--color-gray-700);
+    --control-press: var(--color-blue-950);
+    --control-accent: var(--color-blue-200);
+    --control-focus: var(--color-blue-400);
+    --action-surface: var(--color-gray-200);
+    --action-ink: var(--color-gray-900);
+    --action-hover: var(--color-white);
+    --action-press: var(--color-blue-200);
+    --copy-success: var(--color-green-300);
+    --copy-error: var(--color-red-300);
+  }
+
+  .site-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: var(--control-size);
+    min-block-size: var(--control-size);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--control-edge);
+    border-radius: 999px;
+    background-color: var(--control-surface);
+    color: var(--control-ink);
+    font-size: var(--size-caption);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-caption);
+    cursor: pointer;
+    transition: background-color var(--control-ease), border-color var(--control-ease), color var(--control-ease);
+  }
+
+  .site-control--action {
+    --control-surface: var(--action-surface);
+    --control-ink: var(--action-ink);
+    --control-hover: var(--action-hover);
+    --control-press: var(--action-press);
+    --control-edge: transparent;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--size-body);
+  }
+
+  .site-control--compact {
+    min-inline-size: var(--control-size-compact);
+    min-block-size: var(--control-size-compact);
+    padding: var(--space-1) var(--space-2);
+    border-radius: .375rem;
+  }
+
+  .theme-control {
+    padding-inline: 0;
+  }
+
+  .control-icon {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: var(--control-icon-slot);
+    block-size: var(--control-icon-slot);
+  }
+
+  .control-icon > svg {
+    inline-size: var(--control-icon-size);
+    block-size: var(--control-icon-size);
+  }
+
+  .theme-control[aria-pressed="true"] {
+    background-color: var(--control-press);
+    border-color: var(--control-accent);
+    color: var(--control-accent);
+  }
+
+  @media (hover: hover) {
+    .site-control:hover:where(:not(:disabled, [aria-disabled="true"])) {
+      background-color: var(--control-hover);
+    }
+  }
+
+  .site-control:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--control-press);
+  }
+
+  .site-control:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+
+  .site-control:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+
+  .copy-btn[aria-disabled="true"] {
+    opacity: .75;
+    cursor: progress;
+  }
+
+  .copy-control {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+  }
+
+  .copy-control + pre {
+    /* Reserve space above the first line, including when code is scrolled. */
+    padding-block-start: calc(var(--control-size-compact) + var(--space-4) + 2px);
+  }
+
+  .copy-btn {
+    display: inline-grid;
+  }
+
+  .copy-btn[data-copy-state="success"] {
+    --control-ink: var(--copy-success);
+  }
+
+  .copy-btn[data-copy-state="error"] {
+    --control-ink: var(--copy-error);
+  }
+
+  .copy-face {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    visibility: hidden;
+  }
+
+  [data-copy-state="idle"] [data-copy-face="idle"],
+  [data-copy-state="success"] [data-copy-face="success"],
+  [data-copy-state="error"] [data-copy-face="error"] {
+    visibility: visible;
+  }
 }
 
-.copy-btn:hover {
-  opacity: 1;
+@media print {
+  .site-control--compact .control-icon {
+    display: none;
+  }
 }
 
 /* Advanced / compatibility boxes -------------------------------------------- */

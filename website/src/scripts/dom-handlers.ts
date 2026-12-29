@@ -8,14 +8,59 @@
  * makes the handler unit-testable in isolation.
  */
 
-export function initDelegatedClickHandlers() {
-  document.addEventListener('click', (e: Event) => {
-    const target = e.target as HTMLElement;
+const copyResetTimers = new WeakMap<HTMLButtonElement, number>();
 
-    const themeBtn = target.closest('[data-action="theme-toggle"]');
+async function copyText(button: HTMLButtonElement) {
+  if (button.getAttribute('aria-disabled') === 'true') return;
+
+  const text = document.getElementById(button.dataset.copyTarget ?? '')?.textContent;
+  const status = button.nextElementSibling;
+  if (!status) return;
+
+  window.clearTimeout(copyResetTimers.get(button));
+  button.dataset.copyState = 'idle';
+  button.setAttribute('aria-disabled', 'true');
+  status.textContent = '';
+
+  let outcome: 'success' | 'error' = 'error';
+  try {
+    if (text != null && navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      outcome = 'success';
+    }
+  } catch {
+    // A denied clipboard write still needs visible and announced feedback.
+  }
+
+  button.removeAttribute('aria-disabled');
+  if (!button.isConnected) return;
+  button.dataset.copyState = outcome;
+  status.textContent = (outcome === 'success' ? button.dataset.copySuccess : button.dataset.copyError) ?? '';
+  copyResetTimers.set(button, window.setTimeout(() => {
+    button.dataset.copyState = 'idle';
+    status.textContent = '';
+    copyResetTimers.delete(button);
+  }, 3000));
+}
+
+function syncThemeControl() {
+  const button = document.querySelector<HTMLButtonElement>('[data-action="theme-toggle"]');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+  button.disabled = false;
+}
+
+export function initDelegatedClickHandlers() {
+  syncThemeControl();
+  document.addEventListener('astro:after-swap', syncThemeControl);
+  document.addEventListener('click', (e: Event) => {
+    if (!(e.target instanceof Element)) return;
+
+    const themeBtn = e.target.closest('[data-action="theme-toggle"]');
     if (themeBtn) {
       const html = document.documentElement;
       const isDark = html.classList.toggle('dark');
+      syncThemeControl();
       try {
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
       } catch {}
@@ -27,29 +72,7 @@ export function initDelegatedClickHandlers() {
       return;
     }
 
-    const copyBtn = target.closest('button[data-copy-target]');
-    if (copyBtn) {
-      const targetId = copyBtn.getAttribute('data-copy-target');
-      const label = copyBtn.getAttribute('data-copy-label') || 'Copy';
-      const successLabel = copyBtn.getAttribute('data-copy-success') || 'Copied!';
-      const el = targetId ? document.getElementById(targetId) : null;
-      if (!el) return;
-      const text = el.innerText;
-
-      const showSuccess = () => {
-        const icon = copyBtn.querySelector('.copy-icon');
-        const textSpan = copyBtn.querySelector('span');
-        if (icon) icon.setAttribute('name', 'lucide:check');
-        if (textSpan) textSpan.textContent = successLabel;
-        setTimeout(() => {
-          if (icon) icon.setAttribute('name', 'lucide:copy');
-          if (textSpan) textSpan.textContent = label;
-        }, 2000);
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showSuccess).catch(() => {});
-      }
-    }
+    const copyBtn = e.target.closest<HTMLButtonElement>('button[data-copy-target]');
+    if (copyBtn) void copyText(copyBtn);
   });
 }

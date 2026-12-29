@@ -5,7 +5,7 @@ test.describe('GDKVM smoke tests', () => {
     await page.goto('en/');
     await expect(page).toHaveTitle(/GDKVM/i);
 
-    const themeBtn = page.locator('button[aria-label="Toggle Theme"]').first();
+    const themeBtn = page.getByRole('button', { name: 'Dark theme' });
     await expect(themeBtn).toBeVisible();
 
     // Toggle dark mode
@@ -47,7 +47,7 @@ test.describe('GDKVM smoke tests', () => {
     await expect(announcer).toHaveAttribute('aria-atomic', 'true');
 
     // The document-level delegated handler must survive ClientRouter swaps.
-    const themeBtn = page.locator('button[aria-label="Toggle Theme"]').first();
+    const themeBtn = page.getByRole('button', { name: '深色模式' });
     await themeBtn.click();
     await expect(page.locator('html')).toHaveClass(/dark/);
   });

@@ -6,20 +6,41 @@ export interface Props {
   targetId: string;
   label?: string;
   successLabel?: string;
+  ariaLabel?: string;
 }
 
-const { targetId, label = 'Copy', successLabel = 'Copied!' } = Astro.props;
 const lang = Astro.currentLocale ?? 'en';
+const {
+  targetId,
+  label = t(lang, 'home.copy'),
+  successLabel = t(lang, 'home.copied'),
+  ariaLabel = t(lang, 'tool.copyCode'),
+} = Astro.props;
+const errorLabel = lang === 'zh' ? '复制失败' : 'Copy failed';
 ---
 
-<button
-  type="button"
-  data-copy-target={targetId}
-  data-copy-label={label}
-  data-copy-success={successLabel}
-  aria-label={t(lang, 'tool.copyCode')}
-  class="copy-btn absolute top-2 right-2 z-10 min-h-[24px] bg-white dark:bg-gray-700 rounded px-2 py-1 text-xs flex items-center gap-1"
->
-  <Icon name="lucide:copy" class="w-3 h-3 copy-icon" />
-  <span>{label}</span>
-</button>
+<div class="copy-control print:hidden">
+  <button
+    type="button"
+    data-copy-target={targetId}
+    data-copy-success={successLabel}
+    data-copy-error={errorLabel}
+    data-copy-state="idle"
+    aria-label={ariaLabel}
+    class="copy-btn site-control site-control--compact"
+  >
+    <span class="copy-face" data-copy-face="idle" aria-hidden="true">
+      <span class="control-icon"><Icon name="lucide:copy" /></span>
+      {label}
+    </span>
+    <span class="copy-face" data-copy-face="success" aria-hidden="true">
+      <span class="control-icon"><Icon name="lucide:check" /></span>
+      {successLabel}
+    </span>
+    <span class="copy-face" data-copy-face="error" aria-hidden="true">
+      <span class="control-icon"><Icon name="lucide:circle-alert" /></span>
+      {errorLabel}
+    </span>
+  </button>
+  <span class="sr-only" role="status"></span>
+</div>

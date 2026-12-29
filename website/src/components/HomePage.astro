@@ -207,7 +207,7 @@ const citationMeta = {
   <Section id="BibTeX">
     <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'home.bibtexTitle')}</h2>
     <div class="relative">
-      <CopyButton targetId="bibtex-content" label={t(lang, 'home.copy')} successLabel={t(lang, 'home.copied')} />
+      <CopyButton targetId="bibtex-content" ariaLabel={lang === 'zh' ? '复制 BibTeX' : 'Copy BibTeX'} />
       <pre
         class="bg-gray-100 dark:bg-gray-800 rounded-lg p-6 text-sm overflow-x-auto"
         is:raw

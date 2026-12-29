@@ -196,7 +196,10 @@ const ogImage = new URL(image ?? defaultOgImage, Astro.site).href;
     >
       Skip to main content
     </a>
-    <nav aria-label="User controls" class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <nav
+      aria-label={lang === 'zh' ? '页面设置' : 'Page settings'}
+      class="flex flex-wrap items-center justify-end gap-2 px-4 pt-3 lg:fixed lg:top-4 lg:right-4 lg:z-50 lg:p-0 print:hidden"
+    >
       <ThemeToggle />
       <LangSwitcher />
     </nav>

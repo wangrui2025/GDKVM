@@ -1,14 +1,17 @@
 ---
 import { Icon } from 'astro-icon/components';
+const label = Astro.currentLocale === 'zh' ? '深色模式' : 'Dark theme';
 ---
 
 <button
   id="theme-toggle"
+  type="button"
   data-action="theme-toggle"
-  class="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-full p-2 transition-colors border border-gray-300 dark:border-gray-600"
-  title="Toggle Theme"
-  aria-label="Toggle Theme"
+  class="site-control theme-control"
+  title={label}
+  aria-label={label}
+  aria-pressed="false"
+  disabled
 >
-  <Icon name="lucide:sun" class="w-4 h-4 hidden dark:block" />
-  <Icon name="lucide:moon" class="w-4 h-4 block dark:hidden" />
+  <span class="control-icon" aria-hidden="true"><Icon name="lucide:moon" /></span>
 </button>

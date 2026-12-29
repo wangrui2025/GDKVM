@@ -4,10 +4,7 @@
  * tool.astro renders a two-input form. All tab/configurator/visualization
  * styles were removed. Used selectors verified by grep across src/.
  *
- * 2026-06-05: Migrated body / form / input / button hardcoded styles to
- * Tailwind utility classes in tool.astro (sync with GDKVM ActionButton
- * design language: bg-gray-800 + hover:-translate-y-0.5 + hover:shadow-lg).
- * Only .select-item card remains (hover effect unique to tool).
+ * The tool's submit button shares the paper action style in global.css.
  */
 
 .select-item {
@@ -15,15 +12,26 @@
     border-radius: 0.75rem;
     padding: var(--space-6);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.select-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(99, 179, 237, 0.1);
+    transition: box-shadow var(--control-ease);
 }
 
 .dark .select-item {
     background: #1f2937;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+@media screen {
+    @media (hover: hover) {
+        .select-item:hover {
+            box-shadow: 0 0 0 1px var(--control-edge);
+        }
+    }
+
+    .select-item:focus-within {
+        box-shadow: 0 0 0 1px var(--control-focus);
+    }
+
+    .select-item input:focus-visible {
+        outline-color: var(--control-focus);
+    }
 }

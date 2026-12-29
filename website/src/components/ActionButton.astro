@@ -28,8 +28,8 @@ const isExternal = target === '_blank' || href.startsWith('http');
   target={target}
   rel={isExternal ? 'noopener noreferrer' : undefined}
   aria-label={ariaLabel}
-  class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 hover:-translate-y-0.5 hover:shadow-lg transition"
+  class="site-control site-control--action print:inline-flex print:items-center print:gap-2 print:rounded-full print:bg-gray-800 print:px-4 print:py-2 dark:print:bg-gray-200"
 >
-  {icon && <Icon name={icon} class="w-4 h-4" />}
+  {icon && <span class="control-icon" aria-hidden="true"><Icon name={icon} class="print:size-4" /></span>}
   <slot />
 </a>

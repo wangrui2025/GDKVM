@@ -38,6 +38,11 @@
   --width-content: 56rem;
   --width-reading: 48rem;
   --width-form: 28rem;
+  --control-size: calc(var(--space-unit) * 10);
+  --control-size-compact: var(--space-8);
+  --control-icon-slot: var(--space-5);
+  --control-icon-size: 1rem;
+  --control-ease: 150ms ease-out;
   /* Physical print roles do not inherit the screen root size. */
   --print-body: 11pt;
   --print-title: 18pt;

@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import Layout from '../../layouts/Layout.astro';
 import Section from '../../components/Section.astro';
 import { t, isLocale, type Locale, getStaticPaths } from '../../i18n';
@@ -38,9 +39,10 @@ const lang: Locale = isLocale(Astro.params.lang) ? Astro.params.lang : 'en';
       </div>
       <button
         type="submit"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 hover:-translate-y-0.5 hover:shadow-lg transition"
+        class="site-control site-control--action"
       >
-        {t(lang, 'tool.calculate')}
+        <span class="control-icon" aria-hidden="true"><Icon name="lucide:calculator" /></span>
+        <span>{t(lang, 'tool.calculate')}</span>
       </button>
     </form>
 
